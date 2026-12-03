@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#232339" />
+<meta name="description" content="Doğruluk mu Cesaret mi — kartı sola çek doğruluk, sağa çek cesaret. Arkadaşlarınla telefondan oyna." />
+<title>Doğruluk mu Cesaret mi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet" />
+<style>
+/* =========================================================
+   RENKLER — sadece buradaki değerleri değiştir, her yer değişir
+   ========================================================= */
+:root {
+  --lacivert: #232339;   /* Ana arka plan */
+  --mercan:   #E5747C;   /* Doğruluk */
+  --turuncu:  #FF8610;   /* Cesaret */
+  --krem:     #F1E29E;   /* Kartlar ve açık alanlar */
+  --mor:      #820071;   /* Vurgu ve detaylar */
+
+  /* Türetilmiş tonlar (otomatik — dokunmana gerek yok) */
+  --lacivert-koyu: color-mix(in srgb, var(--lacivert) 82%, black);
+  --lacivert-acik: color-mix(in srgb, var(--lacivert) 86%, white);
+  --cizgi:         color-mix(in srgb, var(--krem) 12%, transparent);
+  --yazi:          var(--krem);
+  --yazi-soluk:    color-mix(in srgb, var(--krem) 55%, var(--lacivert));
+  --kart-yazi:     var(--lacivert);
+
+  --font: "Plus Jakarta Sans", system-ui, sans-serif;
+  --radius: 22px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--lacivert);
+  color: var(--yazi);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body::before { /* hafif doku + ışık */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(60% 40% at 0% 0%, color-mix(in srgb, var(--mor) 35%, transparent), transparent 70%),
+    radial-gradient(50% 35% at 100% 100%, color-mix(in srgb, var(--turuncu) 12%, transparent), transparent 70%);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+.hidden { display: none !important; }
+
+.app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); }
+.screen { flex: 1; display: flex; flex-direction: column; animation: ekranGir .45s var(--ease); }
+@keyframes ekranGir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ---------- ikon butonları ---------- */
+.ibtn { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; background: color-mix(in srgb, var(--krem) 7%, transparent); border: 1px solid var(--cizgi); transition: transform .2s var(--ease), background-color .2s; }
+.ibtn:hover { background: color-mix(in srgb, var(--krem) 13%, transparent); }
+.ibtn:active { transform: scale(.92); }
+.ibtn svg { width: 20px; height: 20px; }
+
+/* ---------- GİRİŞ EKRANI ---------- */
+.home-top { display: flex; justify-content: space-between; align-items: center; }
+.brand-mini { font-weight: 800; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--yazi-soluk); }
+.home-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 30px 0 20px; }
+.home-kicker { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; color: var(--krem); background: color-mix(in srgb, var(--mor) 55%, transparent); padding: 7px 13px; border-radius: 99px; width: fit-content; margin-bottom: 22px; }
+.home-title { font-size: clamp(46px, 14vw, 68px); line-height: .92; font-weight: 800; letter-spacing: -.045em; }
+.home-title .d { color: var(--mercan); display: block; }
+.home-title .mu { font-style: italic; font-weight: 700; color: var(--yazi-soluk); font-size: .5em; letter-spacing: -.02em; display: block; margin: 6px 0 2px 4px; }
+.home-title .c { color: var(--turuncu); display: block; }
+.home-desc { margin-top: 22px; font-size: 16px; line-height: 1.6; color: var(--yazi-soluk); max-width: 34ch; }
+.home-desc b { color: var(--krem); font-weight: 700; }
+
+.deck-preview { position: relative; height: 120px; margin: 26px 0 8px; }
+.deck-preview span { position: absolute; width: 92px; height: 120px; border-radius: 16px; background: var(--krem); box-shadow: 0 14px 30px rgba(0,0,0,.35); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: var(--lacivert); letter-spacing: .08em; }
+.deck-preview span:nth-child(1) { left: 0; transform: rotate(-9deg); border-top: 6px solid var(--mercan); }
+.deck-preview span:nth-child(2) { left: 64px; top: -6px; transform: rotate(3deg); border-top: 6px solid var(--mor); }
+.deck-preview span:nth-child(3) { left: 128px; transform: rotate(11deg); border-top: 6px solid var(--turuncu); }
+
+.btn-main { width: 100%; height: 62px; border-radius: 20px; background: var(--krem); color: var(--lacivert); font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 0 -2px var(--mor), 0 20px 40px -10px rgba(0,0,0,.5); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.btn-main:active { transform: translateY(6px); box-shadow: 0 4px 0 -2px var(--mor), 0 10px 20px -10px rgba(0,0,0,.5); }
+.btn-main svg { width: 20px; height: 20px; }
+.home-foot { text-align: center; font-size: 12px; color: var(--yazi-soluk); margin-top: 22px; }
+.mode-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--cizgi); margin-left: 6px; }
+
+/* ---------- OYUN EKRANI ---------- */
+.game-top { display: flex; align-items: center; gap: 10px; position: relative; }
+.game-top .title { flex: 1; font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
+.game-top .title small { display: block; font-size: 12px; font-weight: 500; color: var(--yazi-soluk); }
+.secret-zone { position: fixed; top: 0; left: 0; width: 70px; height: 70px; z-index: 5; }
+
+.stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; margin: 18px 0; min-height: 380px; }
+.side-label { position: absolute; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font-weight: 800; letter-spacing: .3em; font-size: 12px; text-transform: uppercase; opacity: .35; transition: opacity .2s; }
+.side-label.l { left: -8px; transform: translateY(-50%) rotate(180deg); color: var(--mercan); }
+.side-label.r { right: -8px; color: var(--turuncu); }
+.stack-ghost { position: absolute; width: 86%; height: 420px; max-height: 70vh; border-radius: var(--radius); background: color-mix(in srgb, var(--krem) 20%, var(--lacivert)); transform: translateY(14px) scale(.94); }
+.stack-ghost.g2 { transform: translateY(28px) scale(.88); background: color-mix(in srgb, var(--krem) 10%, var(--lacivert)); }
+
+.card { position: relative; width: 92%; height: 440px; max-height: 72vh; border-radius: var(--radius); background: var(--krem); color: var(--kart-yazi); padding: 26px 24px; display: flex; flex-direction: column; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.04); touch-action: none; user-select: none; cursor: grab; will-change: transform; }
+.card.dragging { cursor: grabbing; }
+.card.anim { transition: transform .45s var(--ease), opacity .45s var(--ease); }
+.card .bar { position: absolute; top: 0; left: 24px; right: 24px; height: 6px; border-radius: 0 0 6px 6px; background: var(--mor); }
+.card[data-tur="0"] .bar { background: var(--mercan); }
+.card[data-tur="1"] .bar { background: var(--turuncu); }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tag { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 7px 12px; border-radius: 99px; background: var(--mor); color: #fff; }
+.tag.t0 { background: var(--mercan); color: #fff; }
+.tag.t1 { background: var(--turuncu); color: var(--lacivert); }
+.card-cat { font-size: 13px; font-weight: 700; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-body { flex: 1; display: flex; align-items: center; }
+.card-text { font-size: clamp(23px, 6.6vw, 30px); line-height: 1.22; font-weight: 800; letter-spacing: -.025em; }
+.card-foot { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; opacity: .5; }
+.card-intro .card-text { font-size: clamp(26px, 7.5vw, 34px); }
+.card-intro .arrows { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 800; font-size: 14px; }
+.card-intro .arrows span:first-child { color: var(--mercan); }
+.card-intro .arrows span:last-child { color: color-mix(in srgb, var(--turuncu) 85%, black); }
+.stamp { position: absolute; top: 70px; font-weight: 800; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 14px; border: 3px solid; border-radius: 12px; opacity: 0; pointer-events: none; }
+.stamp.l { right: 22px; color: var(--mercan); transform: rotate(12deg); }
+.stamp.r { left: 22px; color: var(--turuncu); transform: rotate(-12deg); }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.act { height: 60px; border-radius: 18px; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .18s var(--ease), filter .2s; }
+.act:active { transform: scale(.95); }
+.act svg { width: 18px; height: 18px; }
+.act.d { background: var(--mercan); color: #fff; }
+.act.c { background: var(--turuncu); color: var(--lacivert); }
+.hint { text-align: center; font-size: 12px; color: var(--yazi-soluk); margin-top: 12px; }
+.counter { font-variant-numeric: tabular-nums; }
+
+/* ---------- ÇEKMECE (drawer) ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(10,10,22,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 90vw); background: var(--lacivert-koyu); border-left: 1px solid var(--cizgi); z-index: 50; transform: translateX(105%); transition: transform .4s var(--ease); display: flex; flex-direction: column; }
+.drawer.open { transform: none; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) 18px 14px; border-bottom: 1px solid var(--cizgi); }
+.drawer-head h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px 30px; }
+.muted { color: var(--yazi-soluk); font-size: 13px; line-height: 1.5; }
+
+.toggle-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; background: color-mix(in srgb, var(--krem) 5%, transparent); border: 1px solid var(--cizgi); margin-bottom: 9px; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.toggle-row.on { border-color: color-mix(in srgb, var(--mor) 80%, var(--krem)); background: color-mix(in srgb, var(--mor) 28%, transparent); }
+.toggle-row .em { font-size: 22px; width: 30px; text-align: center; }
+.toggle-row .nm { flex: 1; font-weight: 700; }
+.toggle-row .nm small { display: block; font-weight: 500; font-size: 12px; color: var(--yazi-soluk); }
+.sw { width: 44px; height: 26px; border-radius: 99px; background: color-mix(in srgb, var(--krem) 18%, transparent); position: relative; transition: background-color .25s; flex-shrink: 0; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--krem); transition: transform .25s var(--ease); }
+.on > .sw, .sw.on { background: var(--mor); }
+.on > .sw::after, .sw.on::after { transform: translateX(18px); }
+
+.seg { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--krem) 6%, transparent); margin-bottom: 14px; }
+.seg button { flex: 1; height: 38px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--yazi-soluk); transition: background-color .2s, color .2s; }
+.seg button.active { background: var(--krem); color: var(--lacivert); }
+
+.q-item { padding: 13px 14px; border-radius: 14px; border: 1px solid var(--cizgi); margin-bottom: 8px; font-size: 14px; line-height: 1.45; display: flex; gap: 11px; align-items: flex-start; }
+.q-item .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.dot.t0 { background: var(--mercan); } .dot.t1 { background: var(--turuncu); }
+.q-item .q-main { flex: 1; min-width: 0; }
+.q-item .q-meta { font-size: 12px; color: var(--yazi-soluk); margin-top: 4px; }
+.q-item .q-acts { display: flex; gap: 4px; }
+.mini { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--yazi-soluk); transition: background-color .2s, color .2s; }
+.mini:hover { background: color-mix(in srgb, var(--krem) 10%, transparent); color: var(--krem); }
+.mini.del:hover { color: var(--mercan); }
+.mini svg { width: 16px; height: 16px; }
+
+/* ---------- GİZLİ MOD ---------- */
+.secret { position: fixed; inset: 0; z-index: 70; background: color-mix(in srgb, var(--lacivert) 55%, black); display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.secret.open { opacity: 1; pointer-events: auto; }
+.secret-box { width: 100%; max-width: 420px; border-radius: 26px; padding: 26px 22px; background: var(--lacivert); border: 1px solid color-mix(in srgb, var(--mor) 70%, transparent); box-shadow: 0 0 80px -10px color-mix(in srgb, var(--mor) 70%, transparent); transform: scale(.94); transition: transform .4s var(--ease); }
+.secret.open .secret-box { transform: none; }
+.secret-label { font-size: 11px; letter-spacing: .25em; font-weight: 800; text-transform: uppercase; color: color-mix(in srgb, var(--mor) 45%, var(--krem)); display: flex; align-items: center; gap: 8px; }
+.secret-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mor); box-shadow: 0 0 10px var(--mor); }
+.secret-q { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; margin: 16px 0 18px; }
+.press-ring { position: fixed; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--mor); top: 8px; left: 8px; z-index: 6; pointer-events: none; opacity: 0; transform: scale(.4); }
+.press-ring.go { animation: halka 1.2s linear forwards; }
+@keyframes halka { from { opacity: .0; transform: scale(.4); } to { opacity: .55; transform: scale(1); } }
+
+/* ---------- FORMLAR / MODAL ---------- */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--yazi-soluk); margin-bottom: 7px; }
+.input, .textarea, .select { width: 100%; background: var(--lacivert-acik); border: 1px solid var(--cizgi); border-radius: 14px; padding: 13px 14px; font-size: 16px; color: var(--krem); outline: none; transition: border-color .2s, box-shadow .2s; }
+.textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+.input:focus, .textarea:focus, .select:focus { border-color: var(--mor); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mor) 30%, transparent); }
+.select option { background: var(--lacivert); }
+.btn { height: 50px; padding: 0 20px; border-radius: 14px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .18s var(--ease), background-color .2s, opacity .2s; }
+.btn:active { transform: scale(.96); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.btn svg { width: 17px; height: 17px; }
+.btn-krem { background: var(--krem); color: var(--lacivert); }
+.btn-mor { background: var(--mor); color: #fff; }
+.btn-ghost { border: 1px solid var(--cizgi); color: var(--krem); }
+.btn-block { width: 100%; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+.type-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.type-pick button { height: 48px; border-radius: 13px; border: 1px solid var(--cizgi); font-weight: 800; transition: background-color .2s, color .2s, border-color .2s; }
+.type-pick button[data-v="0"].active { background: var(--mercan); border-color: var(--mercan); color: #fff; }
+.type-pick button[data-v="1"].active { background: var(--turuncu); border-color: var(--turuncu); color: var(--lacivert); }
+
+.modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(10,10,22,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.modal.open { opacity: 1; pointer-events: auto; }
+.modal-box { width: 100%; max-width: 480px; background: var(--lacivert-koyu); border: 1px solid var(--cizgi); border-bottom: 0; border-radius: 26px 26px 0 0; padding: 12px 20px max(22px, env(safe-area-inset-bottom)); transform: translateY(40px); transition: transform .35s var(--ease); max-height: 92dvh; overflow-y: auto; }
+.modal.open .modal-box { transform: none; }
+.modal-grip { width: 42px; height: 5px; border-radius: 9px; background: var(--cizgi); margin: 0 auto 16px; }
+.modal-box h3 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 18px; }
+@media (min-width: 640px) { .modal { align-items: center; } .modal-box { border-radius: 26px; border-bottom: 1px solid var(--cizgi); } }
+
+/* PIN */
+.pin-dots { display: flex; justify-content: center; gap: 14px; margin: 10px 0 20px; }
+.pin-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--krem); transition: background-color .15s, transform .15s; }
+.pin-dots i.f { background: var(--krem); transform: scale(1.1); }
+.pin-dots.shake { animation: salla .4s; }
+@keyframes salla { 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-6px); } }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pin-pad button { height: 60px; border-radius: 16px; font-size: 22px; font-weight: 700; background: color-mix(in srgb, var(--krem) 7%, transparent); transition: background-color .15s, transform .15s; }
+.pin-pad button:active { transform: scale(.93); background: color-mix(in srgb, var(--mor) 50%, transparent); }
+
+/* ---------- YÖNETİM ---------- */
+.admin-top { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.admin-top h2 { flex: 1; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
+.tabs button { flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 700; border: 1px solid var(--cizgi); color: var(--yazi-soluk); transition: background-color .2s, color .2s, border-color .2s; }
+.tabs button.active { background: var(--krem); color: var(--lacivert); border-color: var(--krem); }
+.tabs button .n { opacity: .6; margin-left: 4px; }
+.admin-tools { display: flex; gap: 8px; margin-bottom: 12px; }
+.admin-tools .select { height: 46px; padding: 0 12px; font-size: 14px; }
+.cat-item { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 16px; border: 1px solid var(--cizgi); margin-bottom: 8px; background: color-mix(in srgb, var(--krem) 3%, transparent); }
+.cat-item .em { font-size: 24px; width: 32px; text-align: center; }
+.cat-item .nm { flex: 1; min-width: 0; font-weight: 700; }
+.cat-item .nm small { display: block; font-weight: 500; font-size: 12px; color: var(--yazi-soluk); }
+.cat-item.off { opacity: .55; }
+.empty { text-align: center; padding: 40px 10px; color: var(--yazi-soluk); font-size: 14px; border: 1.5px dashed var(--cizgi); border-radius: 18px; }
+.fab { position: sticky; bottom: max(14px, env(safe-area-inset-bottom)); margin-top: 16px; }
+.secret-ans { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: color-mix(in srgb, var(--mor) 22%, transparent); font-size: 13px; }
+
+/* ---------- TOAST ---------- */
+.toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 30px); background: var(--krem); color: var(--lacivert); font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 14px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s var(--ease); box-shadow: 0 14px 30px rgba(0,0,0,.4); max-width: 90vw; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.loading { flex: 1; display: grid; place-items: center; }
+.spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--cizgi); border-top-color: var(--turuncu); animation: don .8s linear infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+
+@media (min-width: 768px) { .card { height: 480px; } .stage { min-height: 500px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="loading" id="loading"><div class="spinner"></div></div>
+</div>
+
+<!-- Çekmece + scrim -->
+<div class="scrim" id="scrim" data-testid="drawer-scrim"></div>
+<aside class="drawer" id="drawer" aria-modal="true" role="dialog" data-testid="drawer">
+  <div class="drawer-head"><h3 id="drawerTitle"></h3><button class="ibtn" data-close-drawer data-testid="drawer-close-button" aria-label="Kapat"></button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- Gizli mod -->
+<div class="secret" id="secret" aria-modal="true" role="dialog" data-testid="secret-layer">
+  <div class="secret-box">
+    <div class="secret-label">Sadece sen görüyorsun</div>
+    <div class="secret-q" id="secretQ" data-testid="secret-question-text"></div>
+    <div id="secretForm">
+      <textarea class="textarea" id="secretAns" placeholder="Cevabını yaz… kimse görmeyecek" data-testid="secret-answer-input"></textarea>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-ghost" id="secretCancel" data-testid="secret-cancel-button">Vazgeç</button>
+        <button class="btn btn-mor" id="secretSave" data-testid="secret-save-button">Kaydet</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="press-ring" id="pressRing"></div>
+
+<!-- Modal -->
+<div class="modal" id="modal" aria-modal="true" role="dialog" data-testid="modal">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast"></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBXXNZz2gDlsYd0ZdxmmYx0540wbZNSqRE",
+  authDomain: "dc-game-f676d.firebaseapp.com",
+  projectId: "dc-game-f676d",
+  storageBucket: "dc-game-f676d.firebasestorage.app",
+  messagingSenderId: "95160045187",
+  appId: "1:95160045187:web:a65408eed28b3ba82955b6",
+  measurementId: "G-KMTKTDHQ4T"
+};
+
+const ADMIN_PIN = "1098";
+
+/* Firestore koleksiyon adları (basit yapı):
+   kategoriler   : { ad, emoji, aktif }
+   sorular       : { metin, tur (0 = Doğruluk, 1 = Cesaret), kategoriId }
+   gizliSorular  : { soru, cevap, guncellemeTarihi }                       */
+const COL = { kat: "kategoriler", soru: "sorular", gizli: "gizliSorular" };
+const TUR = { 0: "Doğruluk", 1: "Cesaret" };
+const FB_VER = "10.12.2";
+
+/* ---------------- VERİ KATMANI ---------------- */
+const LocalStore = {
+  key: "dc_veri_v1",
+  read() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) {}
+    if (!d) { d = ornekVeri(); localStorage.setItem(this.key, JSON.stringify(d)); }
+    return d;
+  },
+  write(d) { localStorage.setItem(this.key, JSON.stringify(d)); },
+  async init() {},
+  async all(col) { return (this.read()[col] || []).map(x => ({ ...x })); },
+  async add(col, data) { const d = this.read(); const id = "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); (d[col] = d[col] || []).push({ id, ...data }); this.write(d); return id; },
+  async update(col, id, data) { const d = this.read(); const it = (d[col] || []).find(x => x.id === id); if (it) Object.assign(it, data); this.write(d); },
+  async remove(col, id) { const d = this.read(); d[col] = (d[col] || []).filter(x => x.id !== id); this.write(d); }
+};
+
+const FirebaseStore = {
+  fs: null, db: null,
+  async init() {
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const appMod = await import(base + "firebase-app.js");
+    this.fs = await import(base + "firebase-firestore.js");
+    const app = appMod.initializeApp(firebaseConfig);
+    this.db = this.fs.getFirestore(app);
+  },
+  async all(col) { const s = await this.fs.getDocs(this.fs.collection(this.db, col)); return s.docs.map(d => ({ id: d.id, ...d.data() })); },
+  async add(col, data) { const r = await this.fs.addDoc(this.fs.collection(this.db, col), data); return r.id; },
+  async update(col, id, data) { await this.fs.updateDoc(this.fs.doc(this.db, col, id), data); },
+  async remove(col, id) { await this.fs.deleteDoc(this.fs.doc(this.db, col, id)); }
+};
+
+let Store = firebaseConfig.apiKey ? FirebaseStore : LocalStore;
+const isFirebase = () => Store === FirebaseStore;
+
+function ornekVeri() {
+  const k = [
+    { id: "k1", ad: "Arkadaşlar", emoji: "👥", aktif: true },
+    { id: "k2", ad: "Aşk", emoji: "❤️", aktif: true },
+    { id: "k3", ad: "Zeka", emoji: "🧠", aktif: true }
+  ];
+  const s = [
+    ["Bu odadaki kimin telefonunu bir gün boyunca kullanmak isterdin?", 0, "k1"],
+    ["En son kime yalan söyledin ve neden?", 0, "k1"],
+    ["Sağındaki kişiye bir iltifat et, ama şarkı söyleyerek.", 1, "k1"],
+    ["Telefonundaki son fotoğrafı herkese göster.", 1, "k1"],
+    ["İlk aşkının adı neydi?", 0, "k2"],
+    ["Hiç birine gizlice hoşlandığını itiraf ettin mi?", 0, "k2"],
+    ["Bir romantik film sahnesini tek başına canlandır.", 1, "k2"],
+    ["Hayatında verdiğin en akıllıca karar neydi?", 0, "k3"],
+    ["30 saniye içinde 10 ülke başkenti say.", 1, "k3"],
+    ["Alfabeyi tersten, takılmadan söyle.", 1, "k3"]
+  ].map((x, i) => ({ id: "s" + (i + 1), metin: x[0], tur: x[1], kategoriId: x[2] }));
+  const g = [
+    { id: "g1", soru: "Bu odadaki en çok güvendiğin kişi kim?", cevap: "", guncellemeTarihi: null },
+    { id: "g2", soru: "Burada kimseye söylemediğin bir sırrın var mı?", cevap: "", guncellemeTarihi: null }
+  ];
+  return { [COL.kat]: k, [COL.soru]: s, [COL.gizli]: g };
+}
+
+/* ---------------- DURUM ---------------- */
+const S = {
+  kategoriler: [], sorular: [], gizli: [],
+  secili: new Set(JSON.parse(localStorage.getItem("dc_secili") || "null") || []),
+  seciliInit: !!localStorage.getItem("dc_secili"),
+  kullanilan: { 0: new Set(), 1: new Set() },
+  sayac: 0,
+  admin: sessionStorage.getItem("dc_admin") === "1",
+  adminTab: "kat", filtreKat: "", filtreTur: "", listeTur: "",
+  current: null
+};
+
+async function veriYukle() {
+  const [k, s, g] = await Promise.all([Store.all(COL.kat), Store.all(COL.soru), Store.all(COL.gizli)]);
+  S.kategoriler = k.sort((a, b) => (a.ad || "").localeCompare(b.ad || "", "tr"));
+  S.sorular = s.map(x => ({ ...x, tur: Number(x.tur) }));
+  S.gizli = g;
+  const aktifIds = aktifKategoriler().map(x => x.id);
+  if (!S.seciliInit) { S.secili = new Set(aktifIds); }
+  else { S.secili = new Set([...S.secili].filter(id => aktifIds.includes(id))); if (!S.secili.size) S.secili = new Set(aktifIds); }
+}
+const aktifKategoriler = () => S.kategoriler.filter(k => k.aktif !== false);
+const katBul = id => S.kategoriler.find(k => k.id === id);
+const saveSecili = () => { localStorage.setItem("dc_secili", JSON.stringify([...S.secili])); S.seciliInit = true; };
+const havuz = tur => S.sorular.filter(q => (tur === undefined || q.tur === tur) && S.secili.has(q.kategoriId));
+
+/* ---------------- YARDIMCILAR ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const I = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>'
+};
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+const titresim = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+async function guvenli(fn, ok) {
+  try { await fn(); await veriYukle(); if (ok) toast(ok); return true; }
+  catch (e) { console.error(e); toast("Bir hata oldu: " + (e.message || e)); return false; }
+}
+
+/* ---------------- EKRANLAR ---------------- */
+let ekran = "home";
+function goster(e) { ekran = e; closeDrawer(); render(); }
+function render() {
+  const app = $("#app");
+  if (ekran === "home") app.innerHTML = homeHTML();
+  else if (ekran === "game") app.innerHTML = gameHTML();
+  else if (ekran === "admin") app.innerHTML = adminHTML();
+  bagla();
+}
+
+function homeHTML() {
+  const qn = havuz().length;
+  return `<section class="screen" data-testid="home-screen">
+    <div class="home-top">
+      <span class="brand-mini">D / C</span>
+      <button class="ibtn" id="toAdmin" aria-label="Yönetim" data-testid="home-admin-button">${I.lock}</button>
+    </div>
+    <div class="home-hero">
+      <span class="home-kicker" data-testid="home-stats">${aktifKategoriler().length} kategori · ${S.sorular.length} soru</span>
+      <h1 class="home-title"><span class="d">Doğruluk</span><span class="mu">mu, yoksa</span><span class="c">Cesaret?</span></h1>
+      <p class="home-desc">Kartı <b>sola</b> çek, dürüst ol. <b>Sağa</b> çek, cesaretini göster. Telefonu ortaya koy, sıra kimdeyse o çeksin.</p>
+      <div class="deck-preview" aria-hidden="true"><span>DOĞRU</span><span>?</span><span>CESUR</span></div>
+    </div>
+    <button class="btn-main" id="startBtn" data-testid="start-game-button">${I.play} Oyunu Başlat</button>
+    <p class="home-foot">${qn ? "" : "Seçili kategorilerde soru yok · "}<span class="mode-pill" data-testid="storage-mode">${isFirebase() ? "Firebase" : "Yerel mod"}</span></p>
+  </section>`;
+}
+
+function gameHTML() {
+  const ak = aktifKategoriler().filter(k => S.secili.has(k.id));
+  return `<section class="screen" data-testid="game-screen">
+    <div class="secret-zone" id="secretZone" data-testid="secret-trigger-zone"></div>
+    <div class="game-top">
+      <button class="ibtn" id="backHome" aria-label="Geri" data-testid="game-back-button">${I.back}</button>
+      <div class="title">Doğruluk mu Cesaret mi<small data-testid="game-category-summary">${ak.length ? ak.map(k => k.emoji || "•").join(" ") + " · " + ak.length + " kategori" : "Kategori seçilmedi"}</small></div>
+      <button class="ibtn" id="openList" aria-label="Sorular" data-testid="open-questions-drawer-button">${I.list}</button>
+      <button class="ibtn" id="openSettings" aria-label="Ayarlar" data-testid="open-settings-drawer-button">${I.sliders}</button>
+    </div>
+    <div class="stage" id="stage">
+      <span class="side-label l" id="lblL">← Doğruluk</span>
+      <span class="side-label r" id="lblR">Cesaret →</span>
+      <div class="stack-ghost g2"></div><div class="stack-ghost"></div>
+    </div>
+    <div class="actions">
+      <button class="act d" id="btnD" data-testid="truth-button">${I.left} Doğruluk</button>
+      <button class="act c" id="btnC" data-testid="dare-button">Cesaret ${I.right}</button>
+    </div>
+    <p class="hint">Kartı sürükle ya da butona dokun · <span class="counter" data-testid="card-counter">${S.sayac}. kart</span></p>
+  </section>`;
+}
+
+function cardHTML(q) {
+  if (!q) {
+    return `<div class="card card-intro" id="card" role="region" aria-live="polite" data-testid="game-card">
+      <div class="bar"></div>
+      <div class="card-head"><span class="tag">Hazır mısın?</span><span class="card-cat">${havuz().length} soru</span></div>
+      <div class="card-body"><div class="card-text" data-testid="game-card-text">Sola çek, gerçeği söyle.<br/>Sağa çek, cesaretini kanıtla.</div></div>
+      <div class="arrows"><span>← Doğruluk</span><span>Cesaret →</span></div>
+      <span class="stamp l">Doğruluk</span><span class="stamp r">Cesaret</span>
+    </div>`;
+  }
+  if (q.bos) {
+    return `<div class="card" id="card" data-tur="${q.tur}" role="region" aria-live="polite" data-testid="game-card">
+      <div class="bar"></div>
+      <div class="card-head"><span class="tag t${q.tur}">${TUR[q.tur]}</span></div>
+      <div class="card-body"><div class="card-text" data-testid="game-card-text">Seçili kategorilerde hiç ${TUR[q.tur].toLowerCase()} sorusu yok.</div></div>
+      <div class="card-foot"><span>Ayarlardan kategori seç</span></div>
+      <span class="stamp l">Doğruluk</span><span class="stamp r">Cesaret</span>
+    </div>`;
+  }
+  const k = katBul(q.kategoriId);
+  return `<div class="card" id="card" data-tur="${q.tur}" role="region" aria-live="polite" data-testid="game-card">
+    <div class="bar"></div>
+    <div class="card-head"><span class="tag t${q.tur}" data-testid="game-card-type">${TUR[q.tur]}</span><span class="card-cat" data-testid="game-card-category">${k ? esc((k.emoji || "") + " " + k.ad) : ""}</span></div>
+    <div class="card-body"><div class="card-text" data-testid="game-card-text">${esc(q.metin)}</div></div>
+    <div class="card-foot"><span>#${S.sayac}</span><span>sonraki için çek</span></div>
+    <span class="stamp l">Doğruluk</span><span class="stamp r">Cesaret</span>
+  </div>`;
+}
+
+/* ---------------- OYUN MOTORU ---------------- */
+function soruSec(tur) {
+  const p = havuz(tur);
+  if (!p.length) return { bos: true, tur };
+  let kalan = p.filter(q => !S.kullanilan[tur].has(q.id));
+  if (!kalan.length) { S.kullanilan[tur].clear(); kalan = p.filter(q => q.id !== S.current?.id); if (!kalan.length) kalan = p; }
+  const q = kalan[Math.floor(Math.random() * kalan.length)];
+  S.kullanilan[tur].add(q.id);
+  return q;
+}
+
+function kartKoy(q, girisYonu) {
+  const stage = $("#stage"); if (!stage) return;
+  const eski = $("#card"); if (eski) eski.remove();
+  stage.insertAdjacentHTML("beforeend", cardHTML(q));
+  const c = $("#card");
+  c.style.transform = `translateY(30px) scale(.94)`; c.style.opacity = "0";
+  requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add("anim"); c.style.transform = ""; c.style.opacity = "1"; setTimeout(() => c.classList.remove("anim"), 460); }));
+  surukleBagla(c);
+}
+
+let kilit = false;
+function cek(yon) { // yon: -1 sol (Doğruluk), 1 sağ (Cesaret)
+  if (kilit) return; const c = $("#card"); if (!c) return;
+  kilit = true; titresim(25);
+  const tur = yon < 0 ? 0 : 1;
+  c.classList.add("anim");
+  c.style.transform = `translate(${yon * window.innerWidth * 1.1}px, 40px) rotate(${yon * 24}deg)`;
+  c.style.opacity = "0";
+  setTimeout(() => {
+    const q = soruSec(tur);
+    if (!q.bos) { S.sayac++; S.current = q; }
+    const cn = document.querySelector('[data-testid="card-counter"]'); if (cn) cn.textContent = S.sayac + ". kart";
+    kartKoy(q); kilit = false;
+  }, 300);
+}
+
+function surukleBagla(c) {
+  let x0 = 0, y0 = 0, dx = 0, aktif = false;
+  const sL = c.querySelector(".stamp.l"), sR = c.querySelector(".stamp.r");
+  const lblL = $("#lblL"), lblR = $("#lblR");
+  c.addEventListener("pointerdown", e => { if (kilit) return; aktif = true; x0 = e.clientX; y0 = e.clientY; dx = 0; c.setPointerCapture(e.pointerId); c.classList.add("dragging"); c.classList.remove("anim"); });
+  c.addEventListener("pointermove", e => {
+    if (!aktif) return; dx = e.clientX - x0; const dy = (e.clientY - y0) * .25;
+    c.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
+    const p = Math.min(Math.abs(dx) / 110, 1);
+    sL.style.opacity = dx < 0 ? p : 0; sR.style.opacity = dx > 0 ? p : 0;
+    lblL.style.opacity = dx < 0 ? .35 + p * .65 : .35; lblR.style.opacity = dx > 0 ? .35 + p * .65 : .35;
+    c.style.boxShadow = `0 30px 60px -20px rgba(0,0,0,.6), 0 0 ${40 * p}px ${dx < 0 ? "var(--mercan)" : "var(--turuncu)"}`;
+  });
+  const bitir = () => {
+    if (!aktif) return; aktif = false; c.classList.remove("dragging");
+    lblL.style.opacity = lblR.style.opacity = "";
+    if (Math.abs(dx) > 90) { cek(dx < 0 ? -1 : 1); return; }
+    c.classList.add("anim"); c.style.transform = ""; c.style.boxShadow = ""; sL.style.opacity = sR.style.opacity = 0;
+  };
+  c.addEventListener("pointerup", bitir); c.addEventListener("pointercancel", bitir);
+}
+
+/* ---------------- GİZLİ MOD (sol üst köşeye 1.2 sn bas) ---------------- */
+let gizliAktif = null;
+function gizliBagla() {
+  const z = $("#secretZone"); if (!z) return;
+  const ring = $("#pressRing"); let t;
+  const iptal = () => { clearTimeout(t); ring.classList.remove("go"); };
+  z.addEventListener("pointerdown", e => { e.preventDefault(); ring.classList.remove("go"); void ring.offsetWidth; ring.classList.add("go"); t = setTimeout(() => { ring.classList.remove("go"); gizliAc(); }, 1200); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => z.addEventListener(ev, iptal));
+  z.addEventListener("contextmenu", e => e.preventDefault());
+}
+function gizliAc() {
+  titresim([20, 40, 20]);
+  const sec = $("#secret");
+  if (!S.gizli.length) { gizliAktif = null; $("#secretQ").textContent = "Henüz gizli soru eklenmemiş."; $("#secretForm").classList.add("hidden"); }
+  else {
+    gizliAktif = S.gizli[Math.floor(Math.random() * S.gizli.length)];
+    $("#secretQ").textContent = gizliAktif.soru; $("#secretForm").classList.remove("hidden"); $("#secretAns").value = "";
+  }
+  sec.classList.add("open");
+  if (!gizliAktif) setTimeout(() => sec.classList.remove("open"), 1800);
+}
+function gizliKapat() { $("#secret").classList.remove("open"); $("#secretAns").value = ""; gizliAktif = null; }
+$("#secretCancel").onclick = gizliKapat;
+$("#secret").addEventListener("click", e => { if (e.target.id === "secret") gizliKapat(); });
+$("#secretSave").onclick = async () => {
+  const v = $("#secretAns").value.trim();
+  if (!gizliAktif) return gizliKapat();
+  if (!v) { $("#secretAns").focus(); return; }
+  const id = gizliAktif.id; $("#secretSave").disabled = true;
+  await guvenli(() => Store.update(COL.gizli, id, { cevap: v, guncellemeTarihi: new Date().toISOString() }), "Gizlice kaydedildi 🤫");
+  $("#secretSave").disabled = false; gizliKapat();
+};
+
+/* ---------------- ÇEKMECELER ---------------- */
+function openDrawer(baslik, html, tid) {
+  $("#drawerTitle").textContent = baslik; $("#drawerBody").innerHTML = html; $("#drawer").dataset.kind = tid;
+  $("#drawer").classList.add("open"); $("#scrim").classList.add("open");
+}
+function closeDrawer() { $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open"); }
+$("#scrim").onclick = closeDrawer;
+document.querySelector("[data-close-drawer]").innerHTML = I.x;
+document.querySelector("[data-close-drawer]").onclick = closeDrawer;
+
+function ayarlarHTML() {
+  const ak = aktifKategoriler();
+  if (!ak.length) return `<div class="empty">Aktif kategori yok.<br/>Yönetim panelinden ekleyebilirsin.</div>`;
+  return `<p class="muted" style="margin-bottom:14px">Oyunda hangi kategorilerden soru gelsin?</p>` + ak.map(k => {
+    const n = S.sorular.filter(q => q.kategoriId === k.id);
+    return `<div class="toggle-row ${S.secili.has(k.id) ? "on" : ""}" data-kat="${k.id}" data-testid="settings-category-toggle-${k.id}">
+      <span class="em">${esc(k.emoji || "•")}</span><span class="nm">${esc(k.ad)}<small>${n.filter(q => q.tur === 0).length} doğruluk · ${n.filter(q => q.tur === 1).length} cesaret</small></span><span class="sw"></span></div>`;
+  }).join("");
+}
+function ayarlarAc() {
+  openDrawer("Kategoriler", ayarlarHTML(), "settings");
+  $("#drawerBody").onclick = e => {
+    const r = e.target.closest("[data-kat]"); if (!r) return;
+    const id = r.dataset.kat;
+    if (S.secili.has(id)) { if (S.secili.size === 1) return toast("En az bir kategori seçili olmalı"); S.secili.delete(id); } else S.secili.add(id);
+    saveSecili(); r.classList.toggle("on");
+    const sm = document.querySelector('[data-testid="game-category-summary"]');
+    const ak = aktifKategoriler().filter(k => S.secili.has(k.id));
+    if (sm) sm.textContent = ak.map(k => k.emoji || "•").join(" ") + " · " + ak.length + " kategori";
+  };
+}
+function listeHTML() {
+  const p = havuz(S.listeTur === "" ? undefined : Number(S.listeTur));
+  return `<div class="seg" data-testid="questions-drawer-type-filter">
+      <button data-lt="" class="${S.listeTur === "" ? "active" : ""}">Tümü</button>
+      <button data-lt="0" class="${S.listeTur === "0" ? "active" : ""}">Doğruluk</button>
+      <button data-lt="1" class="${S.listeTur === "1" ? "active" : ""}">Cesaret</button></div>
+    <p class="muted" style="margin-bottom:10px">${p.length} soru seçili kategorilerde</p>` +
+    (p.length ? p.map(q => { const k = katBul(q.kategoriId); return `<div class="q-item" data-testid="questions-drawer-item"><span class="dot t${q.tur}"></span><div class="q-main">${esc(q.metin)}<div class="q-meta">${TUR[q.tur]} · ${k ? esc((k.emoji || "") + " " + k.ad) : "—"}</div></div></div>`; }).join("") : `<div class="empty">Burada soru yok.</div>`);
+}
+function listeAc() {
+  openDrawer("Sorular", listeHTML(), "list");
+  $("#drawerBody").onclick = e => { const b = e.target.closest("[data-lt]"); if (!b) return; S.listeTur = b.dataset.lt; $("#drawerBody").innerHTML = listeHTML(); };
+}
+
+/* ---------------- MODAL / FORMLAR ---------------- */
+function modalAc(html) { $("#modalBox").innerHTML = `<div class="modal-grip"></div>` + html; $("#modal").classList.add("open"); }
+function modalKapat() { $("#modal").classList.remove("open"); }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.closest("[data-modal-close]")) modalKapat(); });
+
+function pinAc() {
+  let pin = "";
+  modalAc(`<h3>Yönetim Paneli</h3><p class="muted" style="text-align:center">PIN kodunu gir</p>
+    <div class="pin-dots" id="pinDots" data-testid="pin-dots">${"<i></i>".repeat(ADMIN_PIN.length)}</div>
+    <div class="pin-pad" id="pinPad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-n="${n}" data-testid="pin-key-${n}">${n}</button>`).join("")}
+    <button data-modal-close data-testid="pin-cancel-button" style="font-size:14px">İptal</button><button data-n="0" data-testid="pin-key-0">0</button><button data-del data-testid="pin-delete-button" style="font-size:14px">Sil</button></div>`);
+  const dots = () => $("#pinDots").querySelectorAll("i").forEach((d, i) => d.classList.toggle("f", i < pin.length));
+  $("#pinPad").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-del")) { pin = pin.slice(0, -1); dots(); return; }
+    if (!b.dataset.n) return;
+    pin += b.dataset.n; dots();
+    if (pin.length === ADMIN_PIN.length) {
+      if (pin === ADMIN_PIN) { S.admin = true; sessionStorage.setItem("dc_admin", "1"); setTimeout(() => { modalKapat(); goster("admin"); }, 150); }
+      else { titresim(80); const d = $("#pinDots"); d.classList.add("shake"); setTimeout(() => { d.classList.remove("shake"); pin = ""; dots(); }, 420); }
+    }
+  };
+}
+
+function katForm(k) {
+  modalAc(`<h3>${k ? "Kategoriyi Düzenle" : "Yeni Kategori"}</h3>
+    <div class="row"><div class="field" style="flex:0 0 86px"><label>Emoji</label><input class="input" id="fEmoji" maxlength="8" value="${esc(k?.emoji || "")}" placeholder="❤️" style="text-align:center;font-size:22px" data-testid="category-emoji-input"/></div>
+    <div class="field"><label>Ad</label><input class="input" id="fAd" maxlength="40" value="${esc(k?.ad || "")}" placeholder="Örn: Aşk" data-testid="category-name-input"/></div></div>
+    <div class="toggle-row ${k?.aktif === false ? "" : "on"}" id="fAktif" data-testid="category-active-toggle"><span class="nm">Oyunda aktif<small>Kapalıysa oyunda görünmez, sorular silinmez</small></span><span class="sw"></span></div>
+    <div class="row" style="margin-top:10px"><button class="btn btn-ghost" data-modal-close data-testid="category-cancel-button">Vazgeç</button><button class="btn btn-krem" id="fKaydet" data-testid="category-save-button">Kaydet</button></div>`);
+  $("#fAktif").onclick = () => $("#fAktif").classList.toggle("on");
+  $("#fKaydet").onclick = async () => {
+    const ad = $("#fAd").value.trim(); if (!ad) { $("#fAd").focus(); return toast("Kategori adı zorunlu"); }
+    const data = { ad, emoji: $("#fEmoji").value.trim(), aktif: $("#fAktif").classList.contains("on") };
+    $("#fKaydet").disabled = true;
+    const ok = await guvenli(() => k ? Store.update(COL.kat, k.id, data) : Store.add(COL.kat, data).then(id => { S.secili.add(id); saveSecili(); }), k ? "Kategori güncellendi" : "Kategori eklendi");
+    if (ok) { modalKapat(); render(); } else $("#fKaydet").disabled = false;
+  };
+  setTimeout(() => $("#fAd")?.focus(), 300);
+}
+
+function soruForm(q) {
+  if (!S.kategoriler.length) return toast("Önce bir kategori ekle");
+  let tur = q ? q.tur : (S.filtreTur !== "" ? Number(S.filtreTur) : 0);
+  const kSec = q?.kategoriId || S.filtreKat || S.kategoriler[0].id;
+  modalAc(`<h3>${q ? "Soruyu Düzenle" : "Yeni Soru"}</h3>
+    <div class="field"><label>Tür</label><div class="type-pick" id="fTur">
+      <button data-v="0" data-testid="question-type-truth">Doğruluk</button><button data-v="1" data-testid="question-type-dare">Cesaret</button></div></div>
+    <div class="field"><label>Kategori</label><select class="select" id="fKat" data-testid="question-category-select">${S.kategoriler.map(k => `<option value="${k.id}" ${k.id === kSec ? "selected" : ""}>${esc((k.emoji || "") + " " + k.ad)}</option>`).join("")}</select></div>
+    <div class="field"><label>Soru metni</label><textarea class="textarea" id="fMetin" placeholder="Sorunu yaz…" data-testid="question-text-input">${esc(q?.metin || "")}</textarea></div>
+    <div class="row"><button class="btn btn-ghost" data-modal-close data-testid="question-cancel-button">Vazgeç</button><button class="btn btn-krem" id="fKaydet" data-testid="question-save-button">Kaydet</button></div>`);
+  const turCiz = () => $("#fTur").querySelectorAll("button").forEach(b => b.classList.toggle("active", Number(b.dataset.v) === tur));
+  turCiz(); $("#fTur").onclick = e => { const b = e.target.closest("button"); if (b) { tur = Number(b.dataset.v); turCiz(); } };
+  $("#fKaydet").onclick = async () => {
+    const metin = $("#fMetin").value.trim(); if (!metin) { $("#fMetin").focus(); return toast("Soru metni boş olamaz"); }
+    const data = { metin, tur, kategoriId: $("#fKat").value };
+    $("#fKaydet").disabled = true;
+    const ok = await guvenli(() => q ? Store.update(COL.soru, q.id, data) : Store.add(COL.soru, data), q ? "Soru güncellendi" : "Soru eklendi");
+    if (ok) { modalKapat(); render(); } else $("#fKaydet").disabled = false;
+  };
+}
+
+function gizliForm(g) {
+  modalAc(`<h3>${g ? "Gizli Soruyu Düzenle" : "Yeni Gizli Soru"}</h3>
+    <div class="field"><label>Gizli soru</label><textarea class="textarea" id="fSoru" placeholder="Örn: Bu odada en çok kime güveniyorsun?" data-testid="secret-question-text-input">${esc(g?.soru || "")}</textarea></div>
+    ${g ? `<div class="field"><label>Cevap</label><textarea class="textarea" id="fCevap" style="min-height:70px" data-testid="secret-question-answer-input">${esc(g.cevap || "")}</textarea></div>` : ""}
+    <div class="row"><button class="btn btn-ghost" data-modal-close data-testid="secret-question-cancel-button">Vazgeç</button><button class="btn btn-mor" id="fKaydet" data-testid="secret-question-save-button">Kaydet</button></div>`);
+  $("#fKaydet").onclick = async () => {
+    const soru = $("#fSoru").value.trim(); if (!soru) return toast("Soru boş olamaz");
+    const data = g ? { soru, cevap: $("#fCevap").value.trim(), guncellemeTarihi: new Date().toISOString() } : { soru, cevap: "", guncellemeTarihi: null };
+    $("#fKaydet").disabled = true;
+    const ok = await guvenli(() => g ? Store.update(COL.gizli, g.id, data) : Store.add(COL.gizli, data), g ? "Güncellendi" : "Gizli soru eklendi");
+    if (ok) { modalKapat(); render(); } else $("#fKaydet").disabled = false;
+  };
+}
+
+function onayAc(metin, tid, fn) {
+  modalAc(`<h3>Emin misin?</h3><p class="muted" style="margin-bottom:20px;font-size:15px">${metin}</p>
+    <div class="row"><button class="btn btn-ghost" data-modal-close data-testid="confirm-cancel-button">Vazgeç</button><button class="btn btn-mor" id="onayEvet" data-testid="confirm-delete-button">Sil</button></div>`);
+  $("#onayEvet").onclick = async () => { $("#onayEvet").disabled = true; const ok = await fn(); modalKapat(); if (ok) render(); };
+}
+
+/* ---------------- YÖNETİM EKRANI ---------------- */
+function adminHTML() {
+  const t = S.adminTab;
+  const tabs = `<div class="tabs" id="adminTabs" data-testid="admin-tabs">
+    <button data-tab="kat" class="${t === "kat" ? "active" : ""}" data-testid="admin-tab-categories">Kategoriler<span class="n">${S.kategoriler.length}</span></button>
+    <button data-tab="soru" class="${t === "soru" ? "active" : ""}" data-testid="admin-tab-questions">Sorular<span class="n">${S.sorular.length}</span></button>
+    <button data-tab="gizli" class="${t === "gizli" ? "active" : ""}" data-testid="admin-tab-secret">Gizli Mod<span class="n">${S.gizli.length}</span></button></div>`;
+  let body = "";
+  if (t === "kat") {
+    body = S.kategoriler.length ? S.kategoriler.map(k => {
+      const n = S.sorular.filter(q => q.kategoriId === k.id).length;
+      return `<div class="cat-item ${k.aktif === false ? "off" : ""}" data-testid="admin-category-item">
+        <span class="em">${esc(k.emoji || "•")}</span><span class="nm">${esc(k.ad)}<small>${n} soru · ${k.aktif === false ? "pasif" : "aktif"}</small></span>
+        <span class="sw ${k.aktif === false ? "" : "on"}" role="switch" data-act="kat-aktif" data-id="${k.id}" style="cursor:pointer" data-testid="admin-category-active-switch-${k.id}"></span>
+        <button class="mini" data-act="kat-edit" data-id="${k.id}" aria-label="Düzenle" data-testid="admin-category-edit-${k.id}">${I.edit}</button>
+        <button class="mini del" data-act="kat-sil" data-id="${k.id}" aria-label="Sil" data-testid="admin-category-delete-${k.id}">${I.trash}</button></div>`;
+    }).join("") : `<div class="empty">Henüz kategori yok.</div>`;
+    body += `<div class="fab"><button class="btn btn-krem btn-block" data-act="kat-yeni" data-testid="admin-add-category-button">${I.plus} Yeni Kategori</button></div>`;
+  } else if (t === "soru") {
+    const list = S.sorular.filter(q => (!S.filtreKat || q.kategoriId === S.filtreKat) && (S.filtreTur === "" || q.tur === Number(S.filtreTur)));
+    body = `<div class="admin-tools">
+      <select class="select" id="filtKat" data-testid="admin-question-category-filter"><option value="">Tüm kategoriler</option>${S.kategoriler.map(k => `<option value="${k.id}" ${S.filtreKat === k.id ? "selected" : ""}>${esc((k.emoji || "") + " " + k.ad)}</option>`).join("")}</select>
+      <select class="select" id="filtTur" style="flex:0 0 130px" data-testid="admin-question-type-filter"><option value="">Tüm türler</option><option value="0" ${S.filtreTur === "0" ? "selected" : ""}>Doğruluk</option><option value="1" ${S.filtreTur === "1" ? "selected" : ""}>Cesaret</option></select></div>
+      <p class="muted" style="margin-bottom:10px" data-testid="admin-question-count">${list.length} soru</p>` +
+      (list.length ? list.map(q => { const k = katBul(q.kategoriId); return `<div class="q-item" data-testid="admin-question-item"><span class="dot t${q.tur}"></span>
+        <div class="q-main">${esc(q.metin)}<div class="q-meta">${TUR[q.tur]} · ${k ? esc((k.emoji || "") + " " + k.ad) : "Kategorisiz"}</div></div>
+        <div class="q-acts"><button class="mini" data-act="soru-edit" data-id="${q.id}" aria-label="Düzenle" data-testid="admin-question-edit-${q.id}">${I.edit}</button><button class="mini del" data-act="soru-sil" data-id="${q.id}" aria-label="Sil" data-testid="admin-question-delete-${q.id}">${I.trash}</button></div></div>`; }).join("") : `<div class="empty">Bu filtrede soru yok.</div>`);
+    body += `<div class="fab"><button class="btn btn-krem btn-block" data-act="soru-yeni" data-testid="admin-add-question-button">${I.plus} Yeni Soru</button></div>`;
+  } else {
+    body = `<p class="muted" style="margin-bottom:12px">Oyun sırasında <b style="color:var(--krem)">sol üst köşeye 1.2 saniye basılı tut</b> — rastgele bir gizli soru açılır, cevap buraya kaydedilir.</p>` +
+      (S.gizli.length ? S.gizli.map(g => `<div class="q-item" data-testid="admin-secret-item"><span class="dot" style="background:var(--mor)"></span>
+        <div class="q-main">${esc(g.soru)}${g.cevap ? `<div class="secret-ans" data-testid="admin-secret-answer">“${esc(g.cevap)}”</div>` : ""}<div class="q-meta">${g.guncellemeTarihi ? "Cevap: " + new Date(g.guncellemeTarihi).toLocaleString("tr-TR") : "Henüz cevaplanmadı"}</div></div>
+        <div class="q-acts"><button class="mini" data-act="gizli-edit" data-id="${g.id}" aria-label="Düzenle" data-testid="admin-secret-edit-${g.id}">${I.edit}</button><button class="mini del" data-act="gizli-sil" data-id="${g.id}" aria-label="Sil" data-testid="admin-secret-delete-${g.id}">${I.trash}</button></div></div>`).join("") : `<div class="empty">Henüz gizli soru yok.</div>`);
+    body += `<div class="fab"><button class="btn btn-mor btn-block" data-act="gizli-yeni" data-testid="admin-add-secret-button">${I.plus} Yeni Gizli Soru</button></div>`;
+  }
+  return `<section class="screen" data-testid="admin-screen">
+    <div class="admin-top">
+      <button class="ibtn" id="backHome" aria-label="Geri" data-testid="admin-back-button">${I.back}</button>
+      <h2>Yönetim</h2>
+      <button class="ibtn" id="adminLogout" aria-label="Çıkış" data-testid="admin-logout-button">${I.logout}</button>
+      <button class="btn btn-krem" id="adminStart" style="height:46px;padding:0 14px" data-testid="admin-start-game-button">${I.play} Başlat</button>
+    </div>${tabs}<div id="adminBody">${body}</div></section>`;
+}
+
+function adminBagla() {
+  $("#adminTabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) { S.adminTab = b.dataset.tab; render(); } };
+  $("#adminLogout").onclick = () => { S.admin = false; sessionStorage.removeItem("dc_admin"); goster("home"); };
+  $("#adminStart").onclick = baslat;
+  const fk = $("#filtKat"), ft = $("#filtTur");
+  if (fk) fk.onchange = () => { S.filtreKat = fk.value; render(); };
+  if (ft) ft.onchange = () => { S.filtreTur = ft.value; render(); };
+  $("#adminBody").onclick = async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const id = b.dataset.id, a = b.dataset.act;
+    if (a === "kat-yeni") katForm();
+    else if (a === "kat-edit") katForm(katBul(id));
+    else if (a === "kat-aktif") { const k = katBul(id); if (await guvenli(() => Store.update(COL.kat, id, { aktif: k.aktif === false }), k.aktif === false ? "Aktif edildi" : "Pasif yapıldı")) render(); }
+    else if (a === "kat-sil") {
+      const bagli = S.sorular.filter(q => q.kategoriId === id);
+      onayAc(`<b style="color:var(--krem)">${esc(katBul(id)?.ad)}</b> kategorisi${bagli.length ? ` ve ona bağlı <b style="color:var(--krem)">${bagli.length} soru</b>` : ""} silinecek.`, "kat", () =>
+        guvenli(async () => { for (const q of bagli) await Store.remove(COL.soru, q.id); await Store.remove(COL.kat, id); }, "Kategori silindi"));
+    }
+    else if (a === "soru-yeni") soruForm();
+    else if (a === "soru-edit") soruForm(S.sorular.find(q => q.id === id));
+    else if (a === "soru-sil") onayAc("Bu soru kalıcı olarak silinecek.", "soru", () => guvenli(() => Store.remove(COL.soru, id), "Soru silindi"));
+    else if (a === "gizli-yeni") gizliForm();
+    else if (a === "gizli-edit") gizliForm(S.gizli.find(g => g.id === id));
+    else if (a === "gizli-sil") onayAc("Bu gizli soru ve cevabı silinecek.", "gizli", () => guvenli(() => Store.remove(COL.gizli, id), "Silindi"));
+  };
+}
+
+/* ---------------- BAĞLAMA ---------------- */
+function baslat() {
+  if (!aktifKategoriler().length) return toast("Önce aktif bir kategori ekle");
+  S.sayac = 0; S.current = null; S.kullanilan = { 0: new Set(), 1: new Set() };
+  goster("game");
+}
+function bagla() {
+  if (ekran === "home") {
+    $("#startBtn").onclick = baslat;
+    $("#toAdmin").onclick = () => S.admin ? goster("admin") : pinAc();
+  } else if (ekran === "game") {
+    $("#backHome").onclick = () => goster("home");
+    $("#btnD").onclick = () => cek(-1);
+    $("#btnC").onclick = () => cek(1);
+    $("#openSettings").onclick = ayarlarAc;
+    $("#openList").onclick = listeAc;
+    kartKoy(S.current); gizliBagla();
+  } else if (ekran === "admin") {
+    $("#backHome").onclick = () => goster("home");
+    adminBagla();
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeDrawer(); modalKapat(); gizliKapat(); return; }
+  if (ekran !== "game" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || $("#drawer").classList.contains("open")) return;
+  if (e.key === "ArrowLeft") cek(-1);
+  if (e.key === "ArrowRight") cek(1);
+});
+
+(async function basla() {
+  try { await Store.init(); await veriYukle(); }
+  catch (e) {
+    console.error("Firebase bağlantısı kurulamadı, yerel moda geçiliyor:", e);
+    Store = LocalStore; await veriYukle(); setTimeout(() => toast("Firebase bağlanamadı — yerel mod"), 400);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
